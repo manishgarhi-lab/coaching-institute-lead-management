@@ -1,0 +1,848 @@
+{
+  "name": "Coaching_Institute_Lead_Management",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Coaching_Institute_Lead_Management",
+        "formDescription": "How this workflow will work ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Mobile",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Class",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Course",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "NEET001"
+                  },
+                  {
+                    "option": "IIT002"
+                  },
+                  {
+                    "option": "FND003"
+                  },
+                  {
+                    "option": "NOR004"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Inquiry_Date",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "DOB",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Marks in %",
+              "fieldType": "number",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        -944,
+        16
+      ],
+      "id": "7f1068b3-c1dc-45d0-b8b8-c8866f6c0b04",
+      "name": "On form submission"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8c5b57da-7a4b-43d2-952c-fac9feca831a",
+              "leftValue": "={{ \n  String($json.DOB).trim() !== '' &&\n  DateTime.fromISO(String($json.DOB)).isValid &&\n  DateTime.fromISO(String($json.DOB)).startOf('day').toMillis() <\n  $now.setZone('Asia/Kolkata').startOf('day').toMillis()\n}}",
+              "rightValue": "={{ $now.setZone('Asia/Kolkata').toFormat('yyyy-MM-dd') }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "0fd69e33-b074-43a0-aa24-217053e6e0ac",
+              "leftValue": "={{ /^[A-Za-z ]+$/.test(String($json.Name)) }}",
+              "rightValue": "^[A-Za-z ]+$",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3c904e6a-d163-490f-93e5-6a8238778a51",
+              "leftValue": "={{Number($json.Class) >= 5 && Number($json.Class) <= 12 && /^\\d+$/.test(String($json.Class))}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b78c8f5a-1c03-4efc-b368-3e087c5c397b",
+              "leftValue": "={{$json.Inquiry_Date}}",
+              "rightValue": "={{$now.setZone('Asia/Kolkata').toFormat('yyyy-MM-dd')}}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "e83974fa-3f2f-443b-a574-2c243afbb286",
+              "leftValue": "=\t{{String($json.Marks).trim() !== '' && Number.isFinite(Number($json.Marks))}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b658d4f0-a4ea-421c-abb0-6672ac375045",
+              "leftValue": "={{ /^[0-9]{9,11}$/.test(String($json.Mobile)) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -784,
+        16
+      ],
+      "id": "e28c1b14-af0c-4d48-a662-bc449ff2dd77",
+      "name": "If",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Rough_Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "Mobile": "={{ $json.Mobile }}",
+            "Class": "={{ $json.Class }}",
+            "Course": "={{ $json.Course }}",
+            "Inquiry_Date": "={{ $json.Inquiry_Date }}",
+            "DOB": "={{ $json.DOB }}",
+            "Marks": "={{ $json[\"Marks in %\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mobile",
+              "displayName": "Mobile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Class",
+              "displayName": "Class",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Course",
+              "displayName": "Course",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Inquiry_Date",
+              "displayName": "Inquiry_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DOB",
+              "displayName": "DOB",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Marks",
+              "displayName": "Marks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -608,
+        -64
+      ],
+      "id": "df127de4-8b32-4347-90c1-b388deabea95",
+      "name": "Append row in sheet1",
+      "executeOnce": false,
+      "alwaysOutputData": false,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1632373157,
+          "mode": "list",
+          "cachedResultName": "Master_Students"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Mobile": "={{ $('On form submission').item.json.Mobile }}",
+            "DOB": "={{ $('On form submission').item.json.DOB }}",
+            "Class": "={{ $('On form submission').item.json.Class }}",
+            "Course": "={{ $('On form submission').item.json.Course }}",
+            "Inquiry_Date": "={{ $('On form submission').item.json.Inquiry_Date }}",
+            "Marks": "={{ $('On form submission').item.json[\"Marks in %\"] }}",
+            "Inquiry_ID": "={{ Math.floor(10000 + Math.random() * 90000).toString() }}",
+            "Submission_ID": "={{ Array.from({length: 5}, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor(Math.random() * 26)]).join('') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Inquiry_ID",
+              "displayName": "Inquiry_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mobile",
+              "displayName": "Mobile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DOB",
+              "displayName": "DOB",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Class",
+              "displayName": "Class",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Course",
+              "displayName": "Course",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Inquiry_Date",
+              "displayName": "Inquiry_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Marks",
+              "displayName": "Marks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Submission_ID",
+              "displayName": "Submission_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -112,
+        112
+      ],
+      "id": "d2ec9cdc-dadd-4ce0-9eb9-d26cde16bf61",
+      "name": "Append row in sheet2",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "28e296ab-9f30-48a1-9574-c37ede685e51",
+              "leftValue": "={{ $json.Mobile }}",
+              "rightValue": "={{ $json.Mobile }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c73dafed-c639-4089-bf9d-b57b3ba2cc34",
+              "leftValue": "={{ $json.DOB }}",
+              "rightValue": "={{ $json.DOB }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -272,
+        16
+      ],
+      "id": "24dc900d-c69d-4244-9363-1d2aba73ad98",
+      "name": "If1",
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1632373157,
+          "mode": "list",
+          "cachedResultName": "Master_Students"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Mobile",
+              "lookupValue": "={{ $json.Mobile }}"
+            },
+            {
+              "lookupColumn": "DOB",
+              "lookupValue": "={{ $json.DOB }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -448,
+        -64
+      ],
+      "id": "4fcf78e4-d62f-43cc-aeb1-059b186cebf2",
+      "name": "Get row(s) in sheet1",
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Form Submission Failed!",
+        "completionMessage": "Your form submission contains invalid information.\n\nPlease check your Name, Mobile Number, Class, Inquiry Date, DOB and Marks.\n\nCorrect the errors and submit the form again.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        -608,
+        112
+      ],
+      "id": "2e36adac-ffed-4af6-86d7-7d98e94d392f",
+      "name": "Form",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Duplicate Inquiry Found!",
+        "completionMessage": "Your inquiry already exists in our records.\n\nThe same Mobile Number and Date of Birth are already registered.\n\nPlease check your Mobile Number and DOB. If you believe this is incorrect, contact the institute.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        -112,
+        -80
+      ],
+      "id": "7109d2e2-e4a3-4b6f-8d8f-926599d0e6c6",
+      "name": "Form1",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn items.map((item, index) => {\n  const data = item.json;\n\n  // Input fields\n  const marks = Number(data[\"Marks\"] ?? data[\"Marks in %\"]);\n  const studentClass = Number(data.Class);\n  const course = data.Course_ID ?? data.Course;\n\n  // Hot Lead Conditions\n  const isHot =\n    marks >= 75 &&\n    studentClass >= 9 &&\n    course !== \"NOR004\";\n\n  // Lead Type and Follow-up Days\n  const leadType = isHot ? \"Hot\" : \"Cold\";\n  const followupDays = isHot ? 2 : 4;\n\n  // Submission Date\n  const submissionDate = data.submittedAt || data.Inquiry_Date;\n\n  // India timezone date\n  const dateParts = new Intl.DateTimeFormat(\"en-CA\", {\n    timeZone: \"Asia/Kolkata\",\n    year: \"numeric\",\n    month: \"2-digit\",\n    day: \"2-digit\"\n  }).formatToParts(new Date(submissionDate));\n\n  const year = Number(dateParts.find(p => p.type === \"year\").value);\n  const month = Number(dateParts.find(p => p.type === \"month\").value);\n  const day = Number(dateParts.find(p => p.type === \"day\").value);\n\n  // Calculate Follow-up Date\n  const followupDate = new Date(\n    Date.UTC(year, month - 1, day + followupDays)\n  ).toISOString().slice(0, 10);\n\n  // Generate Follow-up ID\n  const followupId = \"FOLLOW\" + Date.now() + (index + 1);\n\n  // Final Output\n  return {\n    json: {\n      ...data,\n      Lead_Type: leadType,\n      Followup_ID: followupId,\n      Followup_Date: followupDate\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        112
+      ],
+      "id": "45550537-34db-4f99-83bf-85633b421c2a",
+      "name": "Code in JavaScript",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1632373157,
+          "mode": "list",
+          "cachedResultName": "Master_Students"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Inquiry_ID",
+              "lookupValue": "={{ $json.Inquiry_ID }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        64,
+        112
+      ],
+      "id": "1f669626-afc9-4afd-934e-188e06b228bd",
+      "name": "Get row(s) in sheet",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2040879945,
+          "mode": "list",
+          "cachedResultName": "Followup_Tracker"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Followup_ID": "={{ $json.Followup_ID }}",
+            "Submission_ID": "={{ $json.Submission_ID }}",
+            "Inquiry_ID": "={{ $json.Inquiry_ID }}",
+            "Name": "={{ $json.Name }}",
+            "Mobile": "={{ $json.Mobile }}",
+            "Lead_Type": "={{ $json.Lead_Type }}",
+            "Followup_Date": "={{ $json.Followup_Date }}",
+            "Call_Response": "Manual",
+            "Next_Followup_Date": "Manual",
+            "Assigned_To": "Manual",
+            "Remarks": "Manual",
+            "Followup_Status": "Pending"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Followup_ID",
+              "displayName": "Followup_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Submission_ID",
+              "displayName": "Submission_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Inquiry_ID",
+              "displayName": "Inquiry_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Mobile",
+              "displayName": "Mobile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead_Type",
+              "displayName": "Lead_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Followup_Date",
+              "displayName": "Followup_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Call_Response",
+              "displayName": "Call_Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Next_Followup_Date",
+              "displayName": "Next_Followup_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Followup_Status",
+              "displayName": "Followup_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Assigned_To",
+              "displayName": "Assigned_To",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Remarks",
+              "displayName": "Remarks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        112
+      ],
+      "id": "47b988c1-0cab-4686-a908-9fcf734ef579",
+      "name": "Append row in sheet",
+      "retryOnFail": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Form1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}
